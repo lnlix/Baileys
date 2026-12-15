@@ -1,3 +1,4 @@
+import { Boom } from '@hapi/boom'
 import type {
 	NewsletterCreateResponse,
 	NewsletterFetchedUpdate,
@@ -14,24 +15,30 @@ import { getAllBinaryNodeChildren, getBinaryNodeChild, getBinaryNodeChildren, S_
 import { makeGroupsSocket } from './groups'
 import { executeWMexQuery as genericExecuteWMexQuery } from './mex'
 
-export const parseNewsletterCreateResponse = (response: NewsletterCreateResponse): NewsletterMetadata => {
+export const parseNewsletterCreateResponse = (response: NewsletterCreateResponse | null): NewsletterMetadata => {
+	if (!response?.id) {
+		throw new Boom('Failed to create newsletter, the response has no id', { statusCode: 400, data: response })
+	}
+
+	// A channel created without a picture comes back with `picture: null`
+	// (WAWebMexCreateNewsletterJobMutation selects it as a nullable XWA2Picture).
 	const { id, thread_metadata: thread, viewer_metadata: viewer } = response
 	return {
 		id: id,
 		owner: undefined,
-		name: thread.name.text,
-		creation_time: parseInt(thread.creation_time, 10),
-		description: thread.description.text,
-		invite: thread.invite,
-		subscribers: parseInt(thread.subscribers_count, 10),
-		verification: thread.verification,
+		name: thread?.name?.text ?? '',
+		creation_time: thread?.creation_time ? parseInt(thread.creation_time, 10) : undefined,
+		description: thread?.description?.text,
+		invite: thread?.invite,
+		subscribers: thread?.subscribers_count ? parseInt(thread.subscribers_count, 10) : undefined,
+		verification: thread?.verification,
 		picture: thread?.picture
 			? {
 					id: thread.picture.id,
 					directPath: thread.picture.direct_path
 				}
 			: undefined,
-		mute_state: viewer.mute
+		mute_state: viewer?.mute
 	}
 }
 
@@ -138,12 +145,13 @@ export const makeNewsletterSocket = (config: SocketConfig) => {
 					description: description ?? null
 				}
 			}
-			const rawResponse = await executeWMexQuery<NewsletterCreateResponse>(
+			const rawResponse = await executeWMexQuery<NewsletterCreateResponse | null>(
 				variables,
 				QueryIds.CREATE,
 				XWAPaths.xwa2_newsletter_create
 			)
-			return rawResponse as any
+			// Keep the raw thread and viewer data used by existing consumers alongside the public metadata.
+			return Object.assign({}, rawResponse, parseNewsletterCreateResponse(rawResponse))
 		},
 
 		newsletterUpdate,

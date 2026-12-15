@@ -18,6 +18,8 @@ describe('USync session refresh reasons', () => {
 				[['200@lid'], false],
 				[['200@lid'], false]
 			])
+			await refresh([{ lid: pair.pn, pn: pair.lid }])
+			expect(assertSessions).toHaveBeenLastCalledWith(['200@lid'], false)
 			await refresh([{ ...pair, lid: '300@lid' }])
 			expect(assertSessions).toHaveBeenLastCalledWith(['300@lid'], true)
 		} finally {

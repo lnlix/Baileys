@@ -1,18 +1,28 @@
 {
   "name": "baileys",
   "type": "module",
-  "version": "7.2.0",
-  "description": "A WebSockets library for interacting with WhatsApp Web",
+  "version": "7.2.2",
+  "description": "TypeScript library for the WhatsApp Web API, actively maintained by WhiskeySockets. Docs: https://baileys.wiki",
   "keywords": [
+    "baileys",
     "whatsapp",
+    "whatsapp-web",
+    "whatsapp-api",
+    "typescript",
+    "signal-protocol",
     "automation"
   ],
-  "homepage": "https://github.com/WhiskeySockets/Baileys/",
+  "homepage": "https://baileys.wiki",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WhiskeySockets/Baileys.git",
     "directory": "packages/baileys"
   },
+  "funding": [
+    "https://purpshell.dev/sponsor",
+    "https://github.com/sponsors/jlucaso1",
+    "https://github.com/sponsors/vinikjkkj"
+  ],
   "license": "MIT",
   "author": "Rajeh Taher",
   "main": "lib/index.js",
@@ -51,7 +61,6 @@
     "async-mutex": "^0.5.0",
     "long": "^5.2.3",
     "lru-cache": "^11.1.0",
-    "music-metadata": "^11.16.0",
     "pino": "^9.6",
     "protococktail": "workspace:^",
     "baileys-core": "workspace:^",
@@ -95,7 +104,7 @@
     "typescript": "^5.8.2"
   },
   "peerDependencies": {
-    "audio-decode": "^2.1.3",
+    "audio-decode": "^2.1.3 || ^3.0.0 || ^4.0.0",
     "better-sqlite3": "^11.0.0 || ^12.11.1",
     "jimp": "^1.6.1",
     "link-preview-js": "^3.0.0 || ^4.0.4",

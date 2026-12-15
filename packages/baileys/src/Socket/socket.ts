@@ -47,9 +47,9 @@ import {
 	generateMdTagPrefix,
 	generateRegistrationNode,
 	getCodeFromWSError,
-	getCompanionPlatformId,
 	getErrorCodeFromStreamError,
 	getNextPreKeysNode,
+	getPairingCodePlatform,
 	handleCompanionRegRefresh,
 	makeEventBuffer,
 	makeNoiseHandler,
@@ -702,8 +702,9 @@ export const makeSocket = (config: SocketConfig) => {
 
 		const keyEnc = noise.processHandshake(handshake, creds.noiseKey)
 
+		const pendingPairing = creds.pairingCode && !creds.account && !creds.signalIdentities?.length
 		let node: proto.IClientPayload
-		if (!creds.me) {
+		if (!creds.me || pendingPairing) {
 			node = generateRegistrationNode(creds, config)
 			logger.info({ node }, 'not logged in, attempting registration...')
 		} else {
@@ -1435,8 +1436,9 @@ export const makeSocket = (config: SocketConfig) => {
 		return pairingCode
 	}
 
-	const sendCompanionHello = async (jid: string, pairingCode: string) =>
-		query({
+	const sendCompanionHello = async (jid: string, pairingCode: string) => {
+		const platform = getPairingCodePlatform(browser)
+		return query({
 			tag: 'iq',
 			attrs: {
 				to: S_WHATSAPP_NET,
@@ -1467,22 +1469,23 @@ export const makeSocket = (config: SocketConfig) => {
 						{
 							tag: 'companion_platform_id',
 							attrs: {},
-							content: getCompanionPlatformId(browser)
+							content: platform.id
 						},
 						{
 							tag: 'companion_platform_display',
 							attrs: {},
-							content: `${browser[1]} (${browser[0]})`
+							content: platform.display
 						},
 						{
 							tag: 'link_code_pairing_nonce',
 							attrs: {},
-							content: '0'
+							content: Buffer.alloc(1)
 						}
 					]
 				}
 			]
 		})
+	}
 
 	const requestForcedPasskeyLogin = async () => {
 		if (authState.creds.me) {
@@ -1805,7 +1808,7 @@ export const makeSocket = (config: SocketConfig) => {
 	}
 
 	ws.on('CB:ib,,offline_preview', async (node: BinaryNode) => {
-		logger.info('offline preview received', JSON.stringify(node))
+		logger.info({ attrs: getBinaryNodeChild(node, 'offline_preview')?.attrs }, 'offline preview received')
 		stopOfflineCatchUp()
 		offlineCatchUpActive = true
 		await requestOfflineBatch()
