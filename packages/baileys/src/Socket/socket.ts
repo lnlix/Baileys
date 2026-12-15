@@ -1758,19 +1758,7 @@ export const makeSocket = (config: SocketConfig) => {
 	 * (WAWebOfflineHandler) asks for the next batch as soon as the previous one
 	 * has arrived, so keep asking until the offline end marker comes.
 	 */
-	const scheduleOfflineBatch = (delay: number) => {
-		clearTimeout(offlineBatchTimer)
-		offlineBatchTimer = setTimeout(() => {
-			if (offlineCatchUpActive && !closed && ws.isOpen) {
-				void requestOfflineBatch()
-			}
-		}, delay)
-		return offlineBatchTimer
-	}
-
 	const requestOfflineBatch = async () => {
-		// A successful write can still leave the server silent until the next request.
-		const watchdog = scheduleOfflineBatch(10_000)
 		offlineStanzasSinceRequest = 0
 		try {
 			await sendNode({
@@ -1778,10 +1766,18 @@ export const makeSocket = (config: SocketConfig) => {
 				attrs: {},
 				content: [{ tag: 'offline_batch', attrs: { count: OFFLINE_BATCH_SIZE.toString() } }]
 			})
-		} catch (err) {
-			logger.warn({ err }, 'failed to request offline batch')
-			if (offlineBatchTimer === watchdog) {
-				scheduleOfflineBatch(OFFLINE_BATCH_DEBOUNCE_MS)
+		} catch (error) {
+			logger.warn({ error }, 'failed to request offline batch')
+			// the server holds everything after the current batch until it is asked again,
+			// so a lost request would stall the catch-up while the socket stays open
+			if (offlineCatchUpActive && !closed && ws.isOpen) {
+				clearTimeout(offlineBatchTimer)
+				offlineBatchTimer = setTimeout(() => {
+					offlineBatchTimer = undefined
+					if (offlineCatchUpActive && !closed) {
+						void requestOfflineBatch()
+					}
+				}, OFFLINE_BATCH_DEBOUNCE_MS)
 			}
 		}
 	}
@@ -1800,11 +1796,16 @@ export const makeSocket = (config: SocketConfig) => {
 		}
 
 		offlineStanzasSinceRequest += 1
-		if (offlineStanzasSinceRequest >= OFFLINE_BATCH_SIZE) {
+		clearTimeout(offlineBatchTimer)
+		offlineBatchTimer = setTimeout(() => {
+			offlineBatchTimer = undefined
+			if (closed || !offlineCatchUpActive || !offlineStanzasSinceRequest) {
+				return
+			}
+
+			logger.debug({ received: offlineStanzasSinceRequest }, 'requesting next offline batch')
 			void requestOfflineBatch()
-		} else {
-			scheduleOfflineBatch(OFFLINE_BATCH_DEBOUNCE_MS)
-		}
+		}, OFFLINE_BATCH_DEBOUNCE_MS)
 	}
 
 	ws.on('CB:ib,,offline_preview', async (node: BinaryNode) => {
