@@ -137,6 +137,34 @@ const offlineBatch = (size: number, start = 0): BinaryNode[] =>
 	}))
 
 describe('offline catch-up batches', () => {
+	it('retries silent batches and immediately requests the next full batch until the end marker', async () => {
+		const { ws, batchRequests, teardown } = await setup()
+		try {
+			jest.useFakeTimers()
+			nextFrames = [offlinePreview]
+			ws.emit('message', Buffer.alloc(0))
+			await jest.advanceTimersByTimeAsync(0)
+			expect(await batchRequests()).toBe(1)
+			await jest.advanceTimersByTimeAsync(10_000)
+			expect(await batchRequests()).toBe(2)
+
+			nextFrames = [...offlineBatch(99), { tag: 'message', attrs: {} }]
+			ws.emit('message', Buffer.alloc(0))
+			await jest.advanceTimersByTimeAsync(0)
+			expect(await batchRequests()).toBe(2)
+
+			nextFrames = [...offlineBatch(1, 99), offlineEnd]
+			ws.emit('message', Buffer.alloc(0))
+			await jest.advanceTimersByTimeAsync(0)
+			expect(await batchRequests()).toBe(3)
+			await jest.advanceTimersByTimeAsync(10_000)
+			expect(await batchRequests()).toBe(3)
+		} finally {
+			jest.useRealTimers()
+			await teardown()
+		}
+	})
+
 	it('requests the first batch on offline_preview', async () => {
 		const { receive, batchRequests, teardown } = await setup()
 		try {
