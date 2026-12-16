@@ -1,0 +1,28 @@
+---
+title: "makePairingQRRenderer"
+description: "Holds the ref currently on screen so it can be re-rendered."
+---
+
+> **makePairingQRRenderer**(`refs`, `render`): [`PairingQRRenderer`](/api-reference/type-aliases/PairingQRRenderer)
+
+Defined in: [baileys/src/Utils/companion-reg-client-utils.ts:91](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Utils/companion-reg-client-utils.ts#L91)
+
+Holds the ref currently on screen so it can be re-rendered.
+
+`render` is called with the ref rather than a finished payload so the caller
+can read the adv secret at render time: a `companion_reg_refresh` rotates it
+mid-flow, and every QR emitted afterwards has to advertise the new value.
+
+## Parameters
+
+### refs
+
+`string`[]
+
+### render
+
+(`ref`) => `void`
+
+## Returns
+
+[`PairingQRRenderer`](/api-reference/type-aliases/PairingQRRenderer)

@@ -1,0 +1,34 @@
+---
+title: "NewsletterFetchedUpdate"
+description: "Type Alias NewsletterFetchedUpdate in the Baileys API."
+---
+
+> **NewsletterFetchedUpdate**: `object`
+
+Defined in: [baileys/src/Types/Mex.ts:139](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Types/Mex.ts#L139)
+
+## Type declaration
+
+### message?
+
+> `optional` **message**: `proto.IWebMessageInfo`
+
+the message, if you requested only updates, you will not receive message
+
+### reactions
+
+> **reactions**: [`NewsletterReaction`](/api-reference/type-aliases/NewsletterReaction)[]
+
+reactions in this message
+
+### server\_id
+
+> **server\_id**: `string`
+
+id of message in newsletter, starts from 100
+
+### views?
+
+> `optional` **views**: `number`
+
+count of views in this message

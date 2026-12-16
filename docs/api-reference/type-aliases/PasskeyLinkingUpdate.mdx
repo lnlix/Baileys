@@ -1,0 +1,8 @@
+---
+title: "PasskeyLinkingUpdate"
+description: "Type Alias PasskeyLinkingUpdate in the Baileys API."
+---
+
+> **PasskeyLinkingUpdate**: \{ `forced?`: `boolean`; `publicKey?`: [`WebAuthnPublicKeyCredentialRequestOptions`](/api-reference/type-aliases/WebAuthnPublicKeyCredentialRequestOptions); `rawNode`: [`BinaryNode`](/api-reference/type-aliases/BinaryNode); `rawOptions?`: `Uint8Array`; `type`: `"prologue-request"`; \} \| \{ `primaryEphemeralIdentity?`: `Uint8Array`; `rawNode`: [`BinaryNode`](/api-reference/type-aliases/BinaryNode); `type`: `"continuation"`; \} \| \{ `code`: `string`; `skipHandoffUx`: `boolean`; `type`: `"confirmation"`; \} \| \{ `data?`: `Record`\<`string`, `unknown`\>; `stage`: `string`; `type`: `"debug"`; \} \| \{ `error`: `Error`; `rawNode?`: [`BinaryNode`](/api-reference/type-aliases/BinaryNode); `type`: `"error"`; \}
+
+Defined in: [baileys/src/Types/Passkey.ts:30](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Types/Passkey.ts#L30)

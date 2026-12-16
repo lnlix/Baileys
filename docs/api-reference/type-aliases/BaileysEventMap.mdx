@@ -3,9 +3,9 @@ title: "BaileysEventMap"
 description: "Type Alias BaileysEventMap in the Baileys API."
 ---
 
-> **BaileysEventMap**: `object`
+> **BaileysEventMap**: [`BusinessEventMap`](/api-reference/type-aliases/BusinessEventMap) & `object`
 
-Defined in: [baileys/src/Types/Events.ts:20](https://github.com/WhiskeySockets/Baileys/blob/master/packages/baileys/src/Types/Events.ts#L20)
+Defined in: [baileys/src/Types/Events.ts:27](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Types/Events.ts#L27)
 
 ## Type declaration
 
@@ -165,6 +165,8 @@ apply an action to participants in a group
 
 > **label**: `string`
 
+the new tag; an empty string when the member removed their tag
+
 #### group.member-tag.update.messageTimestamp?
 
 > `optional` **messageTimestamp**: `number`
@@ -212,6 +214,8 @@ apply an action to participants in a group
 #### message-receipt.update
 
 > **update**: [`MessageUserReceiptUpdate`](/api-reference/type-aliases/MessageUserReceiptUpdate)[]
+
+Per-message receipts, including direct chats and own-device reads; times are seconds, not message timestamps.
 
 #### messages.delete
 
@@ -403,6 +407,12 @@ Newsletter-related events
 #### newsletter.view.server\_id
 
 > **server\_id**: `string`
+
+#### passkey.update
+
+> **update**: [`PasskeyLinkingUpdate`](/api-reference/type-aliases/PasskeyLinkingUpdate)
+
+passkey/shortcake linking lifecycle updates for experimental device linking
 
 #### presence.update
 

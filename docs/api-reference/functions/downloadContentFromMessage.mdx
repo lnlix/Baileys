@@ -3,9 +3,9 @@ title: "downloadContentFromMessage"
 description: "Function downloadContentFromMessage in the Baileys API."
 ---
 
-> **downloadContentFromMessage**(`__namedParameters`, `type`, `opts`): `Promise`\<`Transform`\>
+> **downloadContentFromMessage**(`__namedParameters`, `type`, `opts`, `decrypt`): `Promise`\<`Readable`\>
 
-Defined in: [baileys/src/Utils/messages-media.ts:620](https://github.com/WhiskeySockets/Baileys/blob/master/packages/baileys/src/Utils/messages-media.ts#L620)
+Defined in: [baileys/src/Utils/messages-media.ts:895](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Utils/messages-media.ts#L895)
 
 ## Parameters
 
@@ -15,12 +15,16 @@ Defined in: [baileys/src/Utils/messages-media.ts:620](https://github.com/Whiskey
 
 ### type
 
-`"ppic"` | `"product"` | `"image"` | `"video"` | `"sticker"` | `"thumbnail-document"` | `"audio"` | `"thumbnail-image"` | `"biz-cover-photo"` | `"thumbnail-video"` | `"thumbnail-link"` | `"gif"` | `"md-app-state"` | `"md-msg-hist"` | `"document"` | `"ptt"` | `"product-catalog-image"` | `"payment-bg-image"` | `"ptv"`
+`"ppic"` | `"product"` | `"image"` | `"video"` | `"sticker"` | `"thumbnail-document"` | `"audio"` | `"thumbnail-image"` | `"biz-cover-photo"` | `"thumbnail-video"` | `"thumbnail-link"` | `"gif"` | `"md-app-state"` | `"md-msg-hist"` | `"document"` | `"ptt"` | `"product-catalog-image"` | `"payment-bg-image"` | `"ptv"` | `"group-history"`
 
 ### opts
 
 [`MediaDownloadOptions`](/api-reference/type-aliases/MediaDownloadOptions) = `{}`
 
+### decrypt
+
+`boolean` = `true`
+
 ## Returns
 
-`Promise`\<`Transform`\>
+`Promise`\<`Readable`\>

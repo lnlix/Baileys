@@ -1,0 +1,32 @@
+---
+title: "decryptMessageEdit"
+description: "Decrypt a message edit sealed inside a secretEncryptedMessage."
+---
+
+> **decryptMessageEdit**(`edit`, `ctx`): `Message`
+
+Defined in: [baileys/src/Utils/process-message.ts:484](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Utils/process-message.ts#L484)
+
+Decrypt a message edit sealed inside a secretEncryptedMessage.
+Newer WhatsApp clients send edits end-to-end encrypted with the original
+message's messageSecret instead of a plaintext protocolMessage.
+
+## Parameters
+
+### edit
+
+`ISecretEncryptedMessage`
+
+the secretEncryptedMessage envelope (MESSAGE_EDIT type)
+
+### ctx
+
+`MessageEditContext`
+
+additional info about the original message required for decryption
+
+## Returns
+
+`Message`
+
+the decrypted inner message

@@ -1,0 +1,35 @@
+---
+title: "handleCompanionRegRefresh"
+description: "unpaired companion's registration material."
+---
+
+> **handleCompanionRegRefresh**(`node`, `__namedParameters`): [`CompanionRegRefreshOutcome`](/api-reference/type-aliases/CompanionRegRefreshOutcome)
+
+Defined in: [baileys/src/Utils/companion-reg-client-utils.ts:144](https://github.com/lnlix/Baileys/blob/master/packages/baileys/src/Utils/companion-reg-client-utils.ts#L144)
+
+`<notification type="companion_reg_refresh">` - the server retiring an
+unpaired companion's registration material.
+
+WA Web accepts the stanza with either a `companion_reg_refresh` or a
+`pair-device-rotate-qr` child, rejects it when neither is present, and
+answers by regenerating the adv secret key. That key is a quarter of what
+the pairing QR advertises, so a client that only acks keeps offering a QR
+built on a secret the server has already retired: the phone scans it,
+reports a failed link, and no pair-success ever arrives.
+
+The ack itself is unchanged - the generic notification path already sends
+it - so this only adds the rotation and the re-render.
+
+## Parameters
+
+### node
+
+[`BinaryNode`](/api-reference/type-aliases/BinaryNode)
+
+### \_\_namedParameters
+
+[`CompanionRegRefreshContext`](/api-reference/type-aliases/CompanionRegRefreshContext)
+
+## Returns
+
+[`CompanionRegRefreshOutcome`](/api-reference/type-aliases/CompanionRegRefreshOutcome)
